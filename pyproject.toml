@@ -7,7 +7,9 @@ authors = [
     { name = "Scott Olesen", email = "ulp7@cdc.gov" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "polars>=1.44.1",
+]
 
 [project.scripts]
 arb-polars = "arb_polars:main"
