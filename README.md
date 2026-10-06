@@ -1,13 +1,13 @@
-# arb_polars
+# ARB tools
 
 ## Overview
 
-polars functions commonly used in CDC/CFA/ARB
+Common functions for CDC/CFA/ARB
 
 ## Getting started
 
 ```bash
-uv add "arb_polars @ git+https://github.com/cdcent/cfa-arb-polars"
+uv add "arbtools @ git+https://github.com/cdcent/cfa-arb-tools"
 ```
 
 ## Admins
