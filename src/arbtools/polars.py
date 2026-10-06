@@ -1,4 +1,13 @@
-import polars as pl
+"""
+Polars convenience functions
+"""
+
+try:
+    import polars as pl
+
+    HAS_POLARS = True
+except Exception:
+    HAS_POLARS = False
 
 
 def diff_no_null(x: pl.Expr, start=0) -> pl.Expr:
