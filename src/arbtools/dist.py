@@ -3,7 +3,7 @@ Statistical distributions
 """
 
 
-def scipy_negbin_parameters(**kwargs):
+def scipy_negbin_parameters(**kwargs: float) -> dict[str, float]:
     """
     Put negative binomial parameters into scipy-canonical form.
 

@@ -17,3 +17,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = ["pytest>=9.1.1"]
+docs = [
+    "mkdocstrings-python>=2.0.9",
+    "zensical>=0.0.68",
+]
