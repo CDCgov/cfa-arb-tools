@@ -9,6 +9,10 @@ dependencies = []
 
 [project.optional-dependencies]
 polars = ["polars>=2.0.0"]
+renewal = [
+    "numpy>=2.5.3",
+    "scipy>=1.18.1",
+]
 
 
 [build-system]
