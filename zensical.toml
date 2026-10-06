@@ -61,5 +61,4 @@ line_spans = "__span"
 pygments_lang_class = true
 
 [project.plugins.mkdocs-autoapi]
-enabled = true
 autoapi_dir = "src/arbtools"
