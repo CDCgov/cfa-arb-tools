@@ -20,5 +20,5 @@ jobs:
 
       - name: Test
         run: |
-          uv sync --only-dev --frozen
+          uv sync --all-extras --frozen
           uv run pytest -v
