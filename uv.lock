@@ -6,7 +6,9 @@ requires-python = ">=3.13"
 name = "arbtools"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
+
+[package.optional-dependencies]
+polars = [
     { name = "polars" },
 ]
 
@@ -16,7 +18,8 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "polars", specifier = ">=1.44.1" }]
+requires-dist = [{ name = "polars", marker = "extra == 'polars'", specifier = ">=2.0.0" }]
+provides-extras = ["polars"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1" }]
