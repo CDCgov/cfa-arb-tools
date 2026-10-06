@@ -60,11 +60,6 @@ anchor_linenums = true
 line_spans = "__span"
 pygments_lang_class = true
 
-[project.plugins.mkdocstrings.handlers.python]
-inventories = ["https://docs.python.org/3/objects.inv"]
-paths = ["src"]
-
-[project.plugins.mkdocstrings.handlers.python.options]
-docstring_style = "google"
-inherited_members = true
-show_source = false
+[project.plugins.mkdocs-autoapi]
+enabled = true
+autoapi_dir = "src/arbtools"

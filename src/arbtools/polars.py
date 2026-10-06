@@ -1,5 +1,5 @@
 """
-# Polars convenience functions
+Polars convenience functions
 """
 
 try:

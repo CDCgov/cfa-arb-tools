@@ -1,5 +1,5 @@
 """
-Statistical distributions
+Statistical distributions convenience functions
 """
 
 
