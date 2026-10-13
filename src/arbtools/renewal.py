@@ -178,5 +178,13 @@ class DiscreteRenewal:
         if not (Ii[:K] >= 0.0).all():
             raise ValueError("Negative values in initial incidence")
 
+        # check that the seeding worked so that we get the time=zero incidence correct
+        # Ii[K-1] = Ri[K-1] * (Ii[0] * w[last] + ... + Ii[K-1] * w[0])
+        # note that w[0]=0 so that last term drops out
+        assert np.isclose(Ii[K - 1], Ri[K - 1] * np.dot(Ii[:K], w[::-1]))
+
+        # start with i=K
+        # set Ii[K], with is the (K+1)-th element, the first after the time=zero
+        # Ii[1] * w[last] + ... + Ii[K-1] * w[1] * Ii[K] * w[0]
         for i in range(K, len(Ii)):
-            Ii[i] = Ri[i] * np.dot(Ii[(i - K) : i], w[::-1])
+            Ii[i] = Ri[i] * np.dot(Ii[(i - K + 1) : (i + 1)], w[::-1])

@@ -7,23 +7,14 @@ from arbtools.renewal import DiscreteRenewal
 
 
 class TestSolveInitialGrowthIncrement:
-    def test_zero_R0(self):
-        """R(0) = 0 ==> growth rate = 0"""
-        assert np.isclose(
-            DiscreteRenewal.solve_initial_growth_rate(
-                w=np.array([0.0, 0.0, 1.0]), delta_t=1.0, R0=1.0
-            ),
-            0.0,
-        )
-
-    def test_simple(self):
+    @pytest.mark.parametrize("delta_t", [0.1, 1.0, 2.0])
+    @pytest.mark.parametrize("kstar", [2, 5])
+    @pytest.mark.parametrize("R0", [0.75, 1.0, 2.0])
+    def test_simple(self, R0: float, kstar: int, delta_t: float):
         """
         When all the g.i. mass is in a single slice at index k*, then you can solve the
         root finding equation by hand
         """
-        delta_t = 0.1
-        kstar = 2
-        R0 = 2.0
 
         w = np.zeros(kstar + 1)
         w[kstar] = 1.0
@@ -51,18 +42,18 @@ class TestSolveInitialGrowthIncrement:
 
 
 class TestRenewal:
-    def test_simple(self):
-        """For a fixed R and trivial g.i. distribution, growth is exponential"""
-        inc0 = 1.0
-        R = 1.1
+    @pytest.mark.parametrize("inc0", [0.5, 1.0, 2.0])
+    @pytest.mark.parametrize("R", [0.9, 1.0, 1.1])
+    def test_simple(self, inc0: float, R: float, T: int = 6):
+        """For a trivial g.i. distribution, growth is exponential, according to R"""
         r = DiscreteRenewal(
             gi_dist=np.array([0.0, 1.0]),
             initial_incidence_rate=inc0,
-            reproduction_number=np.array([R] * 6),
+            reproduction_number=np.array([R] * T),
             delta_t=1.0,
         )
 
         t, inc = r.run()
 
-        assert_allclose(t, [0.0, 1.0, 2.0, 3.0, 4.0, 5.0])
-        assert_allclose(inc, [1.0, 1.0, 1.1, 1.1, 1.21, 1.21])
+        assert_allclose(t, np.linspace(0.0, float(T) - 1.0, num=T))
+        assert_allclose(inc, inc0 * R ** np.arange(0, T))
