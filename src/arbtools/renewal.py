@@ -1,11 +1,6 @@
-try:
-    import numpy as np
-    import numpy.typing as npt
-    import scipy.optimize
-
-    HAS_IMPORTS = True
-except Exception:
-    HAS_IMPORTS = False
+import numpy as np
+import numpy.typing as npt
+import scipy.optimize
 
 
 class DiscreteRenewal:
@@ -33,9 +28,6 @@ class DiscreteRenewal:
             reproduction_number: R_t ~= R(t * Δt)
             delta_t: Duration of time slices, measured in time units. Write as Δt.
         """
-        if not HAS_IMPORTS:
-            raise ImportError("NumPy is required")
-
         self.gi_dist: npt.NDArray[np.float64] = np.array(gi_dist, dtype=float)
         self.K = len(self.gi_dist)
         assert self.K > 0

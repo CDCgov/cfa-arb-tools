@@ -2,12 +2,7 @@
 Polars convenience functions
 """
 
-try:
-    import polars as pl
-
-    HAS_POLARS = True
-except Exception:
-    HAS_POLARS = False
+import polars as pl
 
 
 def diff_no_null(x: pl.Expr, start: float | int = 0) -> pl.Expr:
