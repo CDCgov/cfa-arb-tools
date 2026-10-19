@@ -7,8 +7,10 @@ Common functions for CDC/CFA/ARB
 ## Getting started
 
 ```bash
-uv add "arbtools @ git+https://github.com/cdcent/cfa-arb-tools"
+uv add "arbtools @ git+https://github.com/cdcent/cfa-arb-tools" --all-extras
 ```
+
+If it's important to reduce your dependencies, you can omit `--all-extras` and instead specify the particular optional features you need.
 
 ## Admins
 
