@@ -21,10 +21,10 @@ class DiscreteRenewal:
         time (T-1)*Δt.
 
         Args:
-            gi_pmf: Generation interval distribution, discretized to the mass per time slice.
-              Note that these are masses, *not* densities!
+            gi_dist: Generation interval distribution, discretized to the mass per time slice.
+                Note that these are masses, *not* densities!
             initial_incidence_rate: Note this is the incidence *rate* per unit time, which is
-              not equal to the incident number of infections in the first slice unless Δt = 1.
+                not equal to the incident number of infections in the first slice unless Δt = 1.
             reproduction_number: R_t ~= R(t * Δt)
             delta_t: Duration of time slices, measured in time units. Write as Δt.
         """
@@ -120,7 +120,7 @@ class DiscreteRenewal:
             w: gi pmf
             R0: initial reproduction number R(t=0)
             delta_t: Δt
-            bound: In root finding, r(0) is bracketed by ±`exp_bound`/KΔt. This
+            exp_bound: In root finding, r(0) is bracketed by ±`exp_bound`/KΔt. This
                 ensures that `np.exp` does not overflow.
 
         Returns:
