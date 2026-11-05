@@ -100,7 +100,9 @@ class DiscreteRenewal:
         )
         assert len(self._reproduction_number) == self.K + self.T - 1
 
-        self._convolve(Ii=self._incidence, w=self.gi_dist, Ri=self._reproduction_number)
+        self._integrate(
+            Ii=self._incidence, w=self.gi_dist, Ri=self._reproduction_number
+        )
 
         # the time at the *start* of each slice
         self.t = self.delta_t * np.arange(self.T, dtype=np.float64)
@@ -144,13 +146,13 @@ class DiscreteRenewal:
             raise RuntimeError(sol.flag)
 
     @staticmethod
-    def _convolve(
+    def _integrate(
         Ii: npt.NDArray[np.float64],
         w: npt.NDArray[np.float64],
         Ri: npt.NDArray[np.float64],
     ) -> None:
         """
-        In-place discrete convolution
+        In-place, discrete solution of the renewal equation
 
         The input incidence, which must have the first `len(w)` items initialized,
         is convolved with `w` in-place.
