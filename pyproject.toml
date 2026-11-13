@@ -8,12 +8,10 @@ requires-python = ">=3.13"
 dependencies = []
 
 [project.optional-dependencies]
+numpy = ["numpy>=2.5.3"]
 polars = ["polars>=2.0.0"]
-renewal = [
-    "numpy>=2.5.3",
-    "scipy>=1.18.1",
-]
-
+renewal = ["numpy>=2.5.3", "scipy>=1.18.1"]
+all = ["numpy>=2.5.3", "polars>=2.0.0", "scipy>=1.18.1"]
 
 [build-system]
 requires = ["uv_build>=0.8.22,<0.9.0"]
