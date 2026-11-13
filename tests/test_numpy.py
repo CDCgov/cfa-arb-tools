@@ -50,7 +50,7 @@ def manual_convolve(
 
 @pytest.mark.parametrize(*parameters)
 def test_manual(a, v):
-    """Compare against the manual implementation"""
+    """Compare arbtools against the manual implementation"""
     current = arbtools.numpy.convolve(a, v)
     expected = manual_convolve(a, v)
     assert np.allclose(current, expected)
@@ -58,7 +58,7 @@ def test_manual(a, v):
 
 @pytest.mark.parametrize(*parameters)
 def test_numpy_comparison_full(a, v):
-    """Compare numpy's "full" mode, with truncation"""
+    """Compare numpy's "full" mode, with truncation, which is correct"""
     current = arbtools.numpy.convolve(a, v)
     expected = np.convolve(a, v, mode="full")[: len(a)]
     assert np.allclose(current, expected)
@@ -66,7 +66,7 @@ def test_numpy_comparison_full(a, v):
 
 @pytest.mark.parametrize(*parameters)
 def test_scipy_comparison_full(a, v):
-    """Compare scipy's "full" mode, with truncation"""
+    """Compare scipy's "full" mode, with truncation, which is correct"""
     current = arbtools.numpy.convolve(a, v)
     expected = scipy.signal.convolve(a, v, mode="full", method="direct")[: len(a)]
     assert np.allclose(current, expected)
@@ -74,7 +74,7 @@ def test_scipy_comparison_full(a, v):
 
 @pytest.mark.parametrize(*parameters)
 def test_scipy_comparison_same(a, v):
-    """Compare scipy's "same" mode"""
+    """Compare scipy's "same" mode, which is correct only sometimes"""
     current = arbtools.numpy.convolve(a, v)
     expected = scipy.signal.convolve(a, v, mode="same", method="direct")
     assert len(current) == len(expected)
@@ -87,7 +87,28 @@ def test_scipy_comparison_same(a, v):
 
 
 @pytest.mark.parametrize(*parameters)
+def test_numpy_comparison_same(a, v):
+    """Dito numpy "same" mode"""
+    current = arbtools.numpy.convolve(a, v)
+    expected = np.convolve(a, v, mode="same")
+    assert len(current) == len(expected)
+
+    all_close = np.allclose(current, expected)
+    if len(v) < 3:
+        assert all_close
+    else:
+        assert not all_close
+
+
+@pytest.mark.parametrize(*parameters)
 def test_scipy_comparison_valid(a, v):
-    print(f"{len(a)=}, {len(v)=}")
+    """Scipy's "valid" mode is never right"""
     current = scipy.signal.convolve(a, v, mode="valid")
+    assert len(current) == len(a) - len(v) + 1
+
+
+@pytest.mark.parametrize(*parameters)
+def test_numpy_comparison_valid(a, v):
+    """Ditto numpy"""
+    current = np.convolve(a, v, mode="valid")
     assert len(current) == len(a) - len(v) + 1
