@@ -2,6 +2,8 @@ import numpy as np
 import numpy.typing as npt
 import scipy.optimize
 
+import arbtools.numpy
+
 
 class DiscreteRenewal:
     def __init__(
@@ -179,6 +181,5 @@ class DiscreteRenewal:
 
         # start with i=K
         # set Ii[K], with is the (K+1)-th element, the first after the time=zero
-        # Ii[1] * w[last] + ... + Ii[K-1] * w[1] * Ii[K] * w[0]
         for i in range(K, len(Ii)):
-            Ii[i] = Ri[i] * np.dot(Ii[(i - K + 1) : (i + 1)], w[::-1])
+            Ii[i] = Ri[i] * arbtools.numpy.convolve(Ii[: i + 1], w)[i]
