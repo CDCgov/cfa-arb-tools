@@ -181,4 +181,6 @@ class DiscreteRenewal:
         # set Ii[K], with is the (K+1)-th element, the first after the time=zero
         # Ii[1] * w[last] + ... + Ii[K-1] * w[1] * Ii[K] * w[0]
         for i in range(K, len(Ii)):
+            # note that the np.dot is equivalent to, but more performant than,
+            # arbtools.numpy.convolve(Ii[: i + 1], w)[i]
             Ii[i] = Ri[i] * np.dot(Ii[(i - K + 1) : (i + 1)], w[::-1])
