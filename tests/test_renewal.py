@@ -44,16 +44,53 @@ class TestSolveInitialGrowthIncrement:
 class TestRenewal:
     @pytest.mark.parametrize("inc0", [0.5, 1.0, 2.0])
     @pytest.mark.parametrize("R", [0.9, 1.0, 1.1])
-    def test_simple(self, inc0: float, R: float, T: int = 6):
+    def test_simple(self, inc0: float, R: float, n_simulation_slices: int = 6):
         """For a trivial g.i. distribution, growth is exponential, according to R"""
         r = DiscreteRenewal(
             gi_dist=np.array([0.0, 1.0]),
             initial_incidence_rate=inc0,
-            reproduction_number=np.array([R] * T),
+            reproduction_number=np.array([R] * n_simulation_slices),
             delta_t=1.0,
         )
 
-        t, inc = r.run()
+        times, incidence = r.run()
 
-        assert_allclose(t, np.linspace(0.0, float(T) - 1.0, num=T))
-        assert_allclose(inc, inc0 * R ** np.arange(0, T))
+        assert_allclose(
+            times,
+            np.linspace(
+                0.0,
+                float(n_simulation_slices) - 1.0,
+                num=n_simulation_slices,
+            ),
+        )
+        assert_allclose(
+            incidence,
+            inc0 * R ** np.arange(0, n_simulation_slices),
+        )
+
+    def test_longer_prezero_initialization(self):
+        r = DiscreteRenewal(
+            gi_dist=np.array([0.0, 0.25, 0.75]),
+            initial_incidence_rate=1.0,
+            reproduction_number=np.array([1.0] * 4),
+            delta_t=1.0,
+            n_prezero_slices=5,
+        )
+
+        times, incidence = r.run()
+
+        assert_allclose(times, np.arange(4.0))
+        assert_allclose(incidence, np.ones(4))
+        assert r.zero_time_array_index == 5
+        assert r._time_indices.tolist() == list(range(-5, 4))
+
+    @pytest.mark.parametrize("n_prezero_slices", [0, 1])
+    def test_prezero_initialization_must_cover_gi(self, n_prezero_slices: int):
+        with pytest.raises(ValueError, match="n_prezero_slices"):
+            DiscreteRenewal(
+                gi_dist=np.array([0.0, 0.25, 0.75]),
+                initial_incidence_rate=1.0,
+                reproduction_number=np.array([1.0]),
+                delta_t=1.0,
+                n_prezero_slices=n_prezero_slices,
+            )
