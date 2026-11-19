@@ -19,10 +19,10 @@ class TestSolveInitialGrowthIncrement:
         w = np.zeros(kstar + 1)
         w[kstar] = 1.0
 
-        current = DiscreteRenewal.solve_initial_growth_rate(
-            gi_dist=w, delta_t=delta_t, initial_R=R0
+        current = DiscreteRenewal.solve_initial_growth_increment(
+            gi_dist=w, initial_R=R0
         )
-        expected = (np.log(R0) + np.log(1.0)) / (kstar * delta_t)
+        expected = (np.log(R0) + np.log(1.0)) / kstar
 
         assert np.isclose(current, expected)
 
@@ -31,11 +31,10 @@ class TestSolveInitialGrowthIncrement:
     def test_sign(self, w: npt.ArrayLike, delta_R0: float):
         """If R(0) < 1, then r(0) < 0. If R(0) > 1, then r(0) > 0. If R(0) = 1, then r(0) = 0."""
         w = np.array(w)
-        delta_t = 1.0
 
         def f(R0: float) -> float:
-            return DiscreteRenewal.solve_initial_growth_rate(
-                gi_dist=w, delta_t=delta_t, initial_R=R0
+            return DiscreteRenewal.solve_initial_growth_increment(
+                gi_dist=w, initial_R=R0
             )
 
         assert f(1.0 - delta_R0) < 0.0

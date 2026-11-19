@@ -62,12 +62,9 @@ class DiscreteRenewal:
 
             self.n_prezero_slices = int(n_prezero_slices)
 
-        self._initial_growth_rate = self.solve_initial_growth_rate(
-            gi_dist=self.gi_dist,
-            initial_R=self.reproduction_number[0],
-            delta_t=self.delta_t,
+        self._initial_growth_increment = self.solve_initial_growth_increment(
+            gi_dist=self.gi_dist, initial_R=self.reproduction_number[0]
         )
-        self._initial_growth_increment = self._initial_growth_rate * self.delta_t
 
         self.initial_incidence_rate = initial_incidence_rate
         assert self.initial_incidence_rate >= 0.0
@@ -139,22 +136,20 @@ class DiscreteRenewal:
         return self
 
     @staticmethod
-    def solve_initial_growth_rate(
+    def solve_initial_growth_increment(
         gi_dist: npt.NDArray[np.float64],
         initial_R: float,
-        delta_t: float,
         exp_bound: float = 10.0,
     ) -> float:
         """
         Args:
             gi_dist: Intrinsic generation interval pmf
             initial_R: initial reproduction number R(t=0)
-            delta_t: Δt
-            exp_bound: In root finding, r(0) is bracketed by ±`exp_bound`/KΔt. This
+            exp_bound: In root finding, r̃₀ is bracketed by ±`exp_bound`/K. This
                 ensures that `np.exp` does not overflow.
 
         Returns:
-            initial growth rate r(t=0)
+            initial growth increment r̃₀
         """
         if initial_R == 1.0:
             return 0.0
@@ -162,12 +157,10 @@ class DiscreteRenewal:
         n_gi_slices = len(gi_dist)
         gi_time_indices = np.arange(0, n_gi_slices, step=1)
         assert len(gi_time_indices) == n_gi_slices
-        r0_bound = exp_bound / (n_gi_slices * delta_t)
+        r0_bound = exp_bound / n_gi_slices
 
         def f(r0: float) -> float:
-            return 1.0 / initial_R - np.dot(
-                np.exp(-r0 * gi_time_indices * delta_t), gi_dist
-            )
+            return 1.0 / initial_R - np.dot(np.exp(-r0 * gi_time_indices), gi_dist)
 
         sol = scipy.optimize.root_scalar(f=f, bracket=(-r0_bound, r0_bound))
         if sol.converged:
@@ -186,7 +179,7 @@ class DiscreteRenewal:
         In-place, discrete solution of the renewal equation
 
         The input incidence, initialized through the zero-time array index, is convolved
-        with `w` in-place.
+        with the generation interval distribution in-place.
 
         Args:
             Ii: incidence (infections per time slice)
