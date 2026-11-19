@@ -1,6 +1,6 @@
 [project]
 name = "arbtools"
-version = "0.1.0"
+version = "0.1.1"
 description = "ARB tools and tricks"
 readme = "README.md"
 authors = [{ name = "Scott Olesen", email = "ulp7@cdc.gov" }]

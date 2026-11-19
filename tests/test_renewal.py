@@ -19,7 +19,9 @@ class TestSolveInitialGrowthIncrement:
         w = np.zeros(kstar + 1)
         w[kstar] = 1.0
 
-        current = DiscreteRenewal.solve_initial_growth_rate(w=w, delta_t=delta_t, R0=R0)
+        current = DiscreteRenewal.solve_initial_growth_rate(
+            gi_dist=w, delta_t=delta_t, initial_R=R0
+        )
         expected = (np.log(R0) + np.log(1.0)) / (kstar * delta_t)
 
         assert np.isclose(current, expected)
@@ -33,7 +35,7 @@ class TestSolveInitialGrowthIncrement:
 
         def f(R0: float) -> float:
             return DiscreteRenewal.solve_initial_growth_rate(
-                w=w, delta_t=delta_t, R0=R0
+                gi_dist=w, delta_t=delta_t, initial_R=R0
             )
 
         assert f(1.0 - delta_R0) < 0.0
@@ -51,12 +53,10 @@ class TestRenewal:
             initial_incidence_rate=inc0,
             reproduction_number=np.array([R] * n_simulation_slices),
             delta_t=1.0,
-        )
-
-        times, incidence = r.run()
+        ).run()
 
         assert_allclose(
-            times,
+            r.times,
             np.linspace(
                 0.0,
                 float(n_simulation_slices) - 1.0,
@@ -64,7 +64,7 @@ class TestRenewal:
             ),
         )
         assert_allclose(
-            incidence,
+            r.incidence,
             inc0 * R ** np.arange(0, n_simulation_slices),
         )
 
@@ -75,13 +75,10 @@ class TestRenewal:
             reproduction_number=np.array([1.0] * 4),
             delta_t=1.0,
             n_prezero_slices=5,
-        )
+        ).run()
 
-        times, incidence = r.run()
-
-        assert_allclose(times, np.arange(4.0))
-        assert_allclose(incidence, np.ones(4))
-        assert r.zero_time_array_index == 5
+        assert_allclose(r.times, np.arange(4))
+        assert_allclose(r.incidence, np.ones(4))
         assert r._time_indices.tolist() == list(range(-5, 4))
 
     @pytest.mark.parametrize("n_prezero_slices", [0, 1])
